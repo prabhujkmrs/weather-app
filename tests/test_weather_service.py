@@ -46,10 +46,13 @@ class _FakeAsyncClient:
 
 		return _FakeResponse(
 			{
-				"current_weather": {
-					"temperature": 18.5,
-					"windspeed": 8.0,
-					"weathercode": 1,
+				"current": {
+					"temperature_2m": 18.5,
+					"wind_speed_10m": 8.0,
+					"wind_direction_10m": 180,
+					"weather_code": 1,
+					"is_day": 1,
+					"time": "2024-01-01T12:00",
 				}
 			}
 		)

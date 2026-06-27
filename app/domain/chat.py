@@ -14,4 +14,7 @@ class GeocodeResult(BaseModel):
 class CurrentWeather(BaseModel):
     temperature: float
     windspeed: float
+    winddirection: int
     weathercode: int
+    is_day: bool
+    time: str

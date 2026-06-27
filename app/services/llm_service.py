@@ -14,13 +14,18 @@ settings = get_settings()
 
 MODEL_NAME: str = settings.OPENAI_MODEL
 SYSTEM_PROMPT: str = (
-    "You are a weather assistant.Always call the get_weather tool before you answer any weather question.Please do not guess weather details from memory.Please make sure to only use the tool result and then write a friendly response in simple english"
+    "You are a weather assistant. "
+    "Always call the get_weather tool before you answer any weather question. "
+    "The tool returns temperature in Celsius (°C), wind speed in km/h, and local time for the location. "
+    "You MUST quote the exact numerical values returned by the tool — do not round, adjust, or substitute any value from memory or training data. "
+    "If the tool returns temperature: 22.8, you must say 22.8°C. "
+    "Write a friendly response in simple English."
 )
 TOOLS: list[dict[str, Any]] = [
     {
         "type": "function",
         "name": "get_weather",
-        "description": "Get the current weather for a given location.",
+        "description": "Get the current weather for a given location. Returns temperature in Celsius (°C), wind speed in km/h, and local time.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -55,10 +60,16 @@ async def call_llm(prompt: str) -> AsyncGenerator[str, None]:
             ):
                 yield token
         else:
-            raise LLMServiceException(
-                message="LLM did not call weather tool.",
-                details="Stopped response to avoid incorrect weather output.",
-            )
+            text = _extract_text_from_response(initial_response)
+            if text:
+                yield text
+            else:
+                raise LLMServiceException(
+                    message="LLM returned an empty response.",
+                    details="No tool call and no text in LLM response.",
+                )
+    except LLMServiceException:
+        raise
     except Exception as e:
         logger.exception(f"Error occurred while calling LLM: {e}")
         raise LLMServiceException(
@@ -225,6 +236,24 @@ def _extract_stream_token(event: Any) -> str | None:
     if event_type != "response.output_text.delta":
         return None
     return getattr(event, "delta", None)
+
+
+def _extract_text_from_response(response: Any) -> str:
+    """
+    Extracts plain text content from a non-streaming LLM response.
+    Used when the LLM responds directly without calling a tool.
+    """
+    output_items = getattr(response, "output", []) or []
+    texts = []
+    for item in output_items:
+        if getattr(item, "type", None) == "message":
+            content = getattr(item, "content", []) or []
+            for part in content:
+                if getattr(part, "type", None) == "output_text":
+                    text = getattr(part, "text", "")
+                    if text:
+                        texts.append(text)
+    return "".join(texts)
 
 
 async def _stream_with_tool_outputs(

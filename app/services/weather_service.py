@@ -11,19 +11,32 @@ settings = get_settings()
 async def get_weather(location: str) -> CurrentWeather:
     try:
         geocode: GeocodeResult = await get_geocode(location)
+        logger.info(
+            f"Geocode resolved for '{location}': name={geocode.name!r} lat={geocode.latitude} lon={geocode.longitude}"
+        )
         params: dict[str, object] = {
             "latitude": geocode.latitude,
             "longitude": geocode.longitude,
-            "current_weather": True,
-            "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum",
-            "hourly": "temperature_2m,precipitation"
+            "current": "temperature_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day",
+            "timezone": "auto",
         }
 
         async with httpx.AsyncClient(timeout=30) as client:
             response = await client.get(settings.OPEN_METEO_BASE_URL, params=params)
             response.raise_for_status()
             data: dict = response.json()
-            return CurrentWeather(**data["current_weather"])
+            current = data["current"]
+            logger.info(
+                f"Open-Meteo API response for '{location}': {current}"
+            )
+            return CurrentWeather(
+                temperature=current["temperature_2m"],
+                windspeed=current["wind_speed_10m"],
+                winddirection=current["wind_direction_10m"],
+                weathercode=current["weather_code"],
+                is_day=bool(current["is_day"]),
+                time=current["time"],
+            )
     except WeatherServiceException:
         raise
     except Exception as e:

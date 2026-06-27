@@ -42,7 +42,7 @@ def test_extract_tool_calls() -> None:
 def test_execute_tool_calls_in_parallel(monkeypatch: pytest.MonkeyPatch) -> None:
 	async def _fake_get_weather(location: str) -> CurrentWeather:
 		await asyncio.sleep(0.05)
-		return CurrentWeather(temperature=25.0, windspeed=7.0, weathercode=1)
+		return CurrentWeather(temperature=25.0, windspeed=7.0, winddirection=180, weathercode=1, is_day=True, time="2024-01-01T12:00")
 
 	monkeypatch.setattr(llm_service, "get_weather", _fake_get_weather)
 
