@@ -1,4 +1,4 @@
-class BaseException(Exception):
+class AppException(Exception):
     """
     Base exception class for all application exceptions.
     
@@ -22,7 +22,7 @@ class BaseException(Exception):
         super().__init__(self.message)
 
 
-class ValidationException(BaseException):
+class ValidationException(AppException):
     def __init__(self, message: str, details: str | None = None):
         super().__init__(
             message=message,
@@ -32,7 +32,7 @@ class ValidationException(BaseException):
         )
 
 
-class ResourceNotFoundException(BaseException):
+class ResourceNotFoundException(AppException):
     def __init__(self, message: str, resource_type: str = "Resource", details: str | None = None):
         super().__init__(
             message=message or f"{resource_type} not found",
@@ -42,7 +42,7 @@ class ResourceNotFoundException(BaseException):
         )
 
 
-class WeatherServiceException(BaseException):
+class WeatherServiceException(AppException):
     def __init__(self, message: str, details: str | None = None):
         super().__init__(
             message=message,
@@ -52,7 +52,7 @@ class WeatherServiceException(BaseException):
         )
 
 
-class ChatServiceException(BaseException):
+class ChatServiceException(AppException):
     def __init__(self, message: str, details: str | None = None):
         super().__init__(
             message=message,
@@ -62,7 +62,7 @@ class ChatServiceException(BaseException):
         )
 
 
-class LLMServiceException(BaseException):
+class LLMServiceException(AppException):
     def __init__(self, message: str, details: str | None = None):
         super().__init__(
             message=message,
@@ -72,7 +72,7 @@ class LLMServiceException(BaseException):
         )
 
 
-class InternalServerException(BaseException):
+class InternalServerException(AppException):
     def __init__(self, message: str = "Internal server error", details: str | None = None):
         super().__init__(
             message=message,

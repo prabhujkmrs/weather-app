@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from app.api.chat import router as chat_router
 from app.infra.logging import get_logger
 from app.infra.exceptions import (
-    BaseException,
+    AppException,
     WeatherServiceException,
     ChatServiceException,
     LLMServiceException,
@@ -26,7 +26,7 @@ async def root():
     return {"message": "Welcome to the weather chat app!"}
 
 # Exception handlers for centralized error handling
-def create_error_response(exception: BaseException) -> dict:
+def create_error_response(exception: AppException) -> dict:
     response = {
         "error_code": exception.error_code,
         "message": exception.message,
@@ -103,8 +103,8 @@ async def llm_service_error_handler(request: Request, exc: LLMServiceException):
     )
 
 
-@app.exception_handler(BaseException)
-async def app_exception_handler(request: Request, exc: BaseException):
+@app.exception_handler(AppException)
+async def app_exception_handler(request: Request, exc: AppException):
     """Handle any other BaseException (fallback)."""
     logger.error(
         f"Application exception: {exc.message}",

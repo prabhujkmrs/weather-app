@@ -197,8 +197,7 @@ async def _execute_single_tool_call(tool_call: dict[str, str]) -> dict[str, str]
 
     except Exception as exc:
         logger.warning(
-            "Weather lookup failed for tool call.",
-            extra={"location": location, "error": str(exc)},
+            f"Weather lookup failed for tool call: location={location!r} error={exc}",
         )
 
         return _build_tool_error_output(
